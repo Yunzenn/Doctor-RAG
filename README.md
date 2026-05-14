@@ -32,18 +32,22 @@ doctor-rag-demo/
 └── README.md
 ```
 
-## 快速开始（两种方式）
+## 快速开始（三种方式）
 
-### 方式一：图形界面（推荐，适合不懂代码的用户）
+### 方式一：直接下载 exe（最简单，无需任何环境）
 
-**方法 A：直接运行（需要 Python 环境）**
+从本仓库根目录下载 `Doctor_RAG_Demo.exe`（约 260MB，通过 Git LFS 存储），双击即可运行。
+
+> 如果你通过 `git clone` 获取仓库，exe 文件会自动通过 Git LFS 下载。也可以在 GitHub 页面直接点击下载。
+
+### 方式二：图形界面（需要 Python 环境）
 
 ```bash
 pip install -r scripts/requirements.txt
 python gui.py
 ```
 
-**方法 B：打包成 exe（无需 Python 环境）**
+### 方式三：自行打包 exe
 
 ```bash
 # 双击运行一键打包脚本

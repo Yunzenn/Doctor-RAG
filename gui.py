@@ -16,12 +16,20 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, scrolledtext
 from pathlib import Path
 
-# 项目根目录
-PROJECT_DIR = Path(__file__).parent.resolve()
+# PyInstaller 打包后的路径处理
+if getattr(sys, 'frozen', False):
+    # exe 运行：数据文件在临时目录，用户文件在 exe 所在目录
+    BUNDLE_DIR = Path(sys._MEIPASS)
+    PROJECT_DIR = Path(sys.executable).parent
+else:
+    # 源码运行
+    BUNDLE_DIR = Path(__file__).parent.resolve()
+    PROJECT_DIR = BUNDLE_DIR
+
 ENV_FILE = PROJECT_DIR / ".env"
 
-# 将 scripts 目录加入 Python 路径
-sys.path.insert(0, str(PROJECT_DIR / "scripts"))
+# 将 scripts 目录加入 Python 路径（优先从 bundle 目录找）
+sys.path.insert(0, str(BUNDLE_DIR / "scripts"))
 
 
 # ─────────────────────────────────────────────
@@ -223,7 +231,7 @@ class DoctorRAGGUI:
             # 导入脚本模块
             from test_rag_workflow import load_questions, call_fastgpt, extract_sources
 
-            questions = load_questions(str(PROJECT_DIR / "questions" / "patient_questions.json"))
+            questions = load_questions(str(BUNDLE_DIR / "questions" / "patient_questions.json"))
             self.root.after(0, self.log, f"已加载 {len(questions)} 个问题", "info")
 
             results = []
@@ -443,7 +451,7 @@ class DoctorRAGGUI:
         notebook = ttk.Notebook(win)
         notebook.pack(fill="both", expand=True, padx=5, pady=5)
 
-        prompts_dir = PROJECT_DIR / "fastgpt_prompts"
+        prompts_dir = BUNDLE_DIR / "fastgpt_prompts"
         files = [
             ("节点1: 问题预处理", "node1_preprocess.md"),
             ("节点2: 答案生成", "node2_answer_gen.md"),
@@ -483,7 +491,7 @@ class DoctorRAGGUI:
         win.title("10 轮患者用药问题")
         win.geometry("650x500")
 
-        questions_path = PROJECT_DIR / "questions" / "patient_questions.md"
+        questions_path = BUNDLE_DIR / "questions" / "patient_questions.md"
         content = questions_path.read_text(encoding="utf-8") if questions_path.exists() else "文件不存在"
 
         text_widget = scrolledtext.ScrolledText(win, wrap="word", font=("Microsoft YaHei", 10))
@@ -502,5 +510,16 @@ class DoctorRAGGUI:
 # ─────────────────────────────────────────────
 
 if __name__ == "__main__":
-    app = DoctorRAGGUI()
-    app.run()
+    try:
+        app = DoctorRAGGUI()
+        app.run()
+    except Exception as e:
+        import traceback
+        # 启动失败时弹出错误窗口
+        root = tk.Tk()
+        root.withdraw()
+        messagebox.showerror(
+            "启动错误",
+            f"Doctor RAG 启动失败:\n\n{e}\n\n{traceback.format_exc()}"
+        )
+        root.destroy()

@@ -1,0 +1,33 @@
+# FastGPT Docker Compose Override
+# 用于覆盖默认配置，添加中文字体支持和调试日志
+#
+# 使用方法:
+#   将此文件放在 docker-compose.yml 同级目录
+#   docker compose up -d
+
+services:
+  # FastGPT 主服务
+  fastgpt:
+    environment:
+      - LOG_LEVEL=debug
+      - DEBUG_MODE=true
+
+  # PostgreSQL 数据库
+  postgres:
+    environment:
+      - LOG_LEVEL=debug
+
+  # pdf-mineru 插件（PDF 解析）
+  # 注意：service 名称可能因 FastGPT 版本不同而异
+  # 请根据实际 docker-compose.yml 中的服务名调整
+  pdf-mineru:
+    environment:
+      # 使用中文字体，避免 PDF 解析乱码
+      - FONT_FAMILY=SimSun
+      - OCR_LANG=chi_sim+eng
+      - LOG_LEVEL=debug
+
+  # 如果使用 sandbox 或 worker 服务
+  sandbox:
+    environment:
+      - LOG_LEVEL=debug

@@ -1,0 +1,17 @@
+# Doctor RAG 脚本依赖
+
+# 脚本1: test_rag_workflow.py
+requests>=2.31.0
+tqdm>=4.66.0
+
+# 脚本2: pdf_preprocess.py
+pymupdf>=1.24.0
+
+# 脚本3: check_citations.py
+jieba>=0.42.1
+
+# 工具
+python-dotenv>=1.0.0
+
+# 打包（仅打包时需要）
+pyinstaller>=6.0.0
